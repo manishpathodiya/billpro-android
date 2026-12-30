@@ -452,7 +452,7 @@
             <div class="grid-2">
               <div>
                 <label class="field-label" data-i18n="custName">Customer Name</label>
-                <input id="inp-cust-name" type="text" placeholder="e.g. Rajesh Verma" class="input" />
+                <input id="inp-cust-name" type="text" placeholder="Enter Customer Name" class="input" />
               </div>
               <div>
                 <label class="field-label" data-i18n="custPhone">Mobile Number</label>
@@ -845,8 +845,13 @@
         <div>✓ <strong>Multiple Shop / Business Profiles</strong> in one app</div>
       </div>
       <div id="pro-buy-section" class="space-y-2">
-        <button id="btn-buy-pro" class="btn w-full" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:10px;font-size:13px;font-weight:800">Unlock Lifetime Pro — ₹199 (One-Time)</button>
-        <button id="btn-restore-pro" class="btn btn-outline w-full" style="font-size:11px">Already Purchased? Restore Pro</button>
+        <button id="btn-buy-pro" class="btn w-full" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:10px;font-size:13px;font-weight:800">Pay ₹199 &amp; Unlock Pro (Razorpay)</button>
+        <div class="flex gap-2" style="padding-top:4px">
+          <input id="inp-pro-key" type="text" placeholder="Enter Pro Unlock Key" class="input input-sm flex-1 uppercase" />
+          <button id="btn-activate-key" type="button" class="btn btn-primary">Activate</button>
+        </div>
+        <button id="btn-wa-support" class="btn btn-outline w-full" style="font-size:11px;color:#047857;border-color:#a7f3d0">Need Unlock Key? Message on WhatsApp</button>
+        <button id="btn-restore-pro" class="hidden btn btn-outline w-full" style="font-size:11px">Already Purchased? Restore Pro</button>
       </div>
     </div>
   </div>
@@ -962,10 +967,7 @@
       { id: 'ci_4', name: 'Installation & Testing Charges', hsn: '9987', unit: 'srv', rate: 250, gst: 0 }
     ];
 
-    const defaultCatalogCustomers = [
-      { id: 'cc_1', name: 'Rajesh Verma', phone: '+91 94250 11223', address: 'Kothi Bazar, Narmadapuram, MP', gstin: '' },
-      { id: 'cc_2', name: 'Narmada Traders', phone: '+91 98930 77889', address: 'Itarsi Road, Narmadapuram, MP', gstin: '23AAECN4421K1Z2' }
-    ];
+    const defaultCatalogCustomers = [];
 
     let state = {
       lang: safeGet(STORAGE_KEYS.LANG, 'en'),
@@ -993,7 +995,7 @@
         payMode: 'UPI',
         showHsn: false,
         showQr: true,
-        customer: { name: 'Rajesh Verma', phone: '+91 94250 11223', address: 'Kothi Bazar, Narmadapuram, MP', gstin: '' },
+        customer: { name: '', phone: '', address: '', gstin: '' },
         items: [
           { id: 1, name: 'LED Smart Bulb 12W (Pack of 2)', hsn: '8539', qty: 2, unit: 'box', rate: 450, disc: 5, gst: 18 },
           { id: 2, name: 'Extension Power Strip 4-Socket', hsn: '8536', qty: 1, unit: 'pcs', rate: 620, disc: 0, gst: 18 },
@@ -1885,15 +1887,39 @@
         syncBusinessForm(); renderPreview(); showToast('Logo removed');
       });
 
-      // Pro Modal & Billing Events
+      // Pro Modal & Razorpay / Key Billing Events
+      const SELLER_WHATSAPP = '919098655690';
+      const PAYMENT_PAGE_URL = 'https://rzp.io/rzp/billpro-pro';
+      const VALID_PRO_KEYS = ['BILLPRO-PRO-2026', 'BILLPRO-VIP-199', 'SHOP-PRO-2026', 'BILLPRO-AUTO-199'];
+
+      function openExternal(url) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+          window.AndroidBridge.openExternalUrl(url);
+        } else {
+          window.open(url, '_blank');
+        }
+      }
+
       document.getElementById('btn-open-pro').addEventListener('click', openProModal);
       document.getElementById('pro-modal-close').addEventListener('click', () => document.getElementById('pro-modal-backdrop').classList.add('hidden'));
       document.getElementById('btn-buy-pro').addEventListener('click', () => {
-        if (window.AndroidBridge && typeof window.AndroidBridge.buyPro === 'function') {
-          window.AndroidBridge.buyPro();
-        } else {
+        openExternal(PAYMENT_PAGE_URL);
+      });
+      document.getElementById('btn-wa-support').addEventListener('click', () => {
+        const msg = encodeURIComponent('Hi, maine BillPro Lifetime Pro (Rs.199) pay kiya hai / mujhe Pro Unlock Key chahiye.');
+        openExternal(`https://wa.me/${SELLER_WHATSAPP}?text=${msg}`);
+      });
+      document.getElementById('btn-activate-key').addEventListener('click', () => {
+        const entered = (document.getElementById('inp-pro-key').value || '').trim().toUpperCase();
+        if (VALID_PRO_KEYS.includes(entered)) {
           window.setProStatus(true);
+          if (window.AndroidBridge && typeof window.AndroidBridge.activateProLocal === 'function') {
+            window.AndroidBridge.activateProLocal();
+          }
           document.getElementById('pro-modal-backdrop').classList.add('hidden');
+          document.getElementById('inp-pro-key').value = '';
+        } else {
+          showToast('Invalid Pro Key. Contact seller on WhatsApp.');
         }
       });
       document.getElementById('btn-restore-pro').addEventListener('click', () => {
