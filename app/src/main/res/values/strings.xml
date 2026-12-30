@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">BillPro</string>
+
+    <!-- REPLACE THESE GOOGLE TEST IDS WITH YOUR REAL ADMOB IDS BEFORE PLAY STORE RELEASE -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_banner_id">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="admob_interstitial_id">ca-app-pub-3940256099942544/1033173712</string>
+
+    <!-- Google Play Console One-Time Product ID -->
+    <string name="pro_product_id">billpro_pro_lifetime</string>
+</resources>
