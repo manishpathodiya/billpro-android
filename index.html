@@ -1912,7 +1912,25 @@
       // === SELLER CONFIG: Apna WhatsApp number (91 ke sath) aur Pro Keys yahan edit karein ===
       const SELLER_WHATSAPP = '919098655690';
       const SELLER_UPI = '9098655690@pthdfc';
-      const VALID_PRO_KEYS = ['BILLPRO-PRO-2026', 'BILLPRO-VIP-199', 'SHOP-PRO-2026'];
+      // Jab aap Razorpay / Cosmofeed / SuperProfile payment page bana lein, to uska link yahan paste karein:
+      const PAYMENT_PAGE_URL = '';
+      const VALID_PRO_KEYS = ['BILLPRO-PRO-2026', 'BILLPRO-VIP-199', 'SHOP-PRO-2026', 'BILLPRO-AUTO-199'];
+
+      // Auto-unlock Pro when customer returns from Payment Page (?pro=KEY)
+      (function checkAutoProUnlock() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlKey = (params.get('pro') || '').trim().toUpperCase();
+          if (urlKey && VALID_PRO_KEYS.includes(urlKey)) {
+            window.setProStatus(true);
+            showToast('Payment Verified — BillPro Lifetime Pro Unlocked!');
+            params.delete('pro');
+            const cleanQuery = params.toString();
+            const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+        } catch (e) {}
+      })();
 
       document.getElementById('btn-activate-key').addEventListener('click', () => {
         const entered = (document.getElementById('inp-pro-key').value || '').trim().toUpperCase();
@@ -1926,6 +1944,10 @@
       });
 
       document.getElementById('btn-buy-pro').addEventListener('click', () => {
+        if (PAYMENT_PAGE_URL && PAYMENT_PAGE_URL.startsWith('http')) {
+          window.open(PAYMENT_PAGE_URL, '_blank');
+          return;
+        }
         const msg = encodeURIComponent('Hi, mujhe BillPro Lifetime Pro (Rs.199) unlock key chahiye.');
         window.open(`https://wa.me/${SELLER_WHATSAPP}?text=${msg}`, '_blank');
       });
