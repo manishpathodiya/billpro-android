@@ -458,7 +458,7 @@
             <div class="grid-2">
               <div>
                 <label class="field-label" data-i18n="custName">Customer Name</label>
-                <input id="inp-cust-name" type="text" placeholder="e.g. Rajesh Verma" class="input" />
+                <input id="inp-cust-name" type="text" placeholder="Enter Customer Name" class="input" />
               </div>
               <div>
                 <label class="field-label" data-i18n="custPhone">Mobile Number</label>
@@ -982,10 +982,7 @@
       { id: 'ci_4', name: 'Installation & Testing Charges', hsn: '9987', unit: 'srv', rate: 250, gst: 0 }
     ];
 
-    const defaultCatalogCustomers = [
-      { id: 'cc_1', name: 'Rajesh Verma', phone: '+91 94250 11223', address: 'Kothi Bazar, Narmadapuram, MP', gstin: '' },
-      { id: 'cc_2', name: 'Narmada Traders', phone: '+91 98930 77889', address: 'Itarsi Road, Narmadapuram, MP', gstin: '23AAECN4421K1Z2' }
-    ];
+    const defaultCatalogCustomers = [];
 
     let state = {
       lang: safeGet(STORAGE_KEYS.LANG, 'en'),
@@ -1013,7 +1010,7 @@
         payMode: 'UPI',
         showHsn: false,
         showQr: true,
-        customer: { name: 'Rajesh Verma', phone: '+91 94250 11223', address: 'Kothi Bazar, Narmadapuram, MP', gstin: '' },
+        customer: { name: '', phone: '', address: '', gstin: '' },
         items: [
           { id: 1, name: 'LED Smart Bulb 12W (Pack of 2)', hsn: '8539', qty: 2, unit: 'box', rate: 450, disc: 5, gst: 18 },
           { id: 2, name: 'Extension Power Strip 4-Socket', hsn: '8536', qty: 1, unit: 'pcs', rate: 620, disc: 0, gst: 18 },
