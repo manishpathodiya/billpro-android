@@ -1,4 +1,4 @@
-name: Build BillPro APK & Play Store AAB
+name: Build BillPro APK & Store Release
 
 on:
   push:
@@ -26,17 +26,44 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug
 
-      - name: Build Release AAB (Play Store)
-        run: gradle bundleRelease
+      - name: Build Release APK & AAB
+        run: gradle assembleRelease bundleRelease
+
+      - name: Sign Release APK & AAB (for Indus Appstore, Samsung, GetApps & Play Store)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > release.jks
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools"/* | sort -V | tail -n 1)
+            "$BUILD_TOOLS/zipalign" -v -p 4               app/build/outputs/apk/release/app-release-unsigned.apk               app/build/outputs/apk/release/app-release-aligned.apk
+            "$BUILD_TOOLS/apksigner" sign               --ks release.jks               --ks-key-alias billpro               --ks-pass "pass:$KEYSTORE_PASSWORD"               --key-pass "pass:$KEYSTORE_PASSWORD"               --out app/build/outputs/apk/release/BillPro-Release-Signed.apk               app/build/outputs/apk/release/app-release-aligned.apk
+            "$BUILD_TOOLS/apksigner" verify app/build/outputs/apk/release/BillPro-Release-Signed.apk
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256               -keystore release.jks               -storepass "$KEYSTORE_PASSWORD"               -keypass "$KEYSTORE_PASSWORD"               app/build/outputs/bundle/release/app-release.aab billpro
+            rm -f release.jks
+            echo "SIGNED_READY=true" >> "$GITHUB_ENV"
+          else
+            echo "Signing secrets not configured yet; skipping release signing."
+            echo "SIGNED_READY=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Upload Signed Release APK (Upload to Indus, Samsung, GetApps)
+        if: env.SIGNED_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: BillPro-Release-Signed-APK
+          path: app/build/outputs/apk/release/BillPro-Release-Signed.apk
+
+      - name: Upload Signed Release AAB (Upload to Google Play Store)
+        if: env.SIGNED_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: BillPro-Release-Signed-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: BillPro-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload Release AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: BillPro-Release-AAB
-          path: app/build/outputs/bundle/release/app-release.aab
