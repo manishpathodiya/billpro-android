@@ -851,9 +851,15 @@
         <div>✓ <strong>Multiple Shop / Business Profiles</strong> in one app</div>
       </div>
       <div id="pro-buy-section" class="space-y-3">
-        <div class="info-box" style="font-size:11px;color:#334155">
-          <strong>Direct UPI Upgrade (₹199 Lifetime):</strong><br/>
-          Pay ₹199 via UPI &amp; get your instant Pro Unlock Code on WhatsApp.
+        <div class="info-box flex items-center gap-3" style="font-size:11px;color:#334155">
+          <div class="qr-wrap" style="padding:4px">
+            <div id="pro-seller-qr" style="width:76px;height:76px"></div>
+          </div>
+          <div class="min-w-0">
+            <strong>Scan &amp; Pay ₹199 (Lifetime Pro)</strong><br/>
+            <span style="font-weight:700;color:#059669">UPI: 9098655690@pthdfc</span><br/>
+            <span>Payment screenshot WhatsApp par bhejein aur turant Unlock Key paayein.</span>
+          </div>
         </div>
         <div class="flex gap-2">
           <input id="inp-pro-key" type="text" placeholder="Enter Pro Unlock Key" class="input input-sm flex-1 uppercase" />
@@ -1562,6 +1568,7 @@
 
     function openProModal() {
       applyProUi();
+      renderUpiQr('pro-seller-qr', 76, '9098655690@pthdfc', 'BillPro Pro', 199, 'PRO199');
       document.getElementById('pro-modal-backdrop').classList.remove('hidden');
     }
 
@@ -1903,7 +1910,8 @@
       document.getElementById('btn-open-pro').addEventListener('click', openProModal);
       document.getElementById('pro-modal-close').addEventListener('click', () => document.getElementById('pro-modal-backdrop').classList.add('hidden'));
       // === SELLER CONFIG: Apna WhatsApp number (91 ke sath) aur Pro Keys yahan edit karein ===
-      const SELLER_WHATSAPP = '919826000000'; // Replace with your WhatsApp number
+      const SELLER_WHATSAPP = '919098655690';
+      const SELLER_UPI = '9098655690@pthdfc';
       const VALID_PRO_KEYS = ['BILLPRO-PRO-2026', 'BILLPRO-VIP-199', 'SHOP-PRO-2026'];
 
       document.getElementById('btn-activate-key').addEventListener('click', () => {
